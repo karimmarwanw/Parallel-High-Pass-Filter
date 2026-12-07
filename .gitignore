@@ -1,0 +1,19 @@
+# Build outputs
+hpf_seq
+hpf_omp
+hpf_mpi
+compare
+*.o
+*.out
+*.dSYM/
+
+# Generated images and scratch runs
+results/check/
+results/out/
+*.tmp
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+*.swp
