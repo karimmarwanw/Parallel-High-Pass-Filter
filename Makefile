@@ -1,0 +1,36 @@
+# Parallel High Pass Filter (C++) - build all three versions.
+#   make          -> hpf_seq hpf_omp hpf_mpi
+#   make seq|omp|mpi
+#   make clean
+#
+# macOS: Apple's g++ is clang and has no OpenMP. Install GCC with Homebrew
+# and run e.g.  make CXX=g++-14   (MPI: brew install open-mpi, uses mpicxx).
+
+CXX      ?= g++
+MPICXX   ?= mpicxx
+CXXFLAGS ?= -O2 -Wall -std=c++17
+LDLIBS    = -lm
+
+SRC    = src
+COMMON = $(SRC)/common.cpp
+HDRS   = $(SRC)/common.h
+
+.PHONY: all seq omp mpi clean
+
+all: seq omp mpi
+
+seq: hpf_seq
+omp: hpf_omp
+mpi: hpf_mpi
+
+hpf_seq: $(SRC)/hpf_seq.cpp $(COMMON) $(HDRS)
+	$(CXX) $(CXXFLAGS) -o $@ $(SRC)/hpf_seq.cpp $(COMMON) $(LDLIBS)
+
+hpf_omp: $(SRC)/hpf_omp.cpp $(COMMON) $(HDRS)
+	$(CXX) $(CXXFLAGS) -fopenmp -o $@ $(SRC)/hpf_omp.cpp $(COMMON) $(LDLIBS)
+
+hpf_mpi: $(SRC)/hpf_mpi.cpp $(COMMON) $(HDRS)
+	$(MPICXX) $(CXXFLAGS) -o $@ $(SRC)/hpf_mpi.cpp $(COMMON) $(LDLIBS)
+
+clean:
+	rm -f hpf_seq hpf_omp hpf_mpi
