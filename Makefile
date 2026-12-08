@@ -11,6 +11,11 @@ MPICXX   ?= mpicxx
 CXXFLAGS ?= -O2 -Wall -std=c++17
 LDLIBS    = -lm
 
+# macOS: Homebrew GCC can't find the system headers (wchar.h ...) without the SDK path
+ifeq ($(shell uname),Darwin)
+CXXFLAGS += -isysroot $(shell xcrun --show-sdk-path)
+endif
+
 SRC    = src
 COMMON = $(SRC)/common.cpp
 HDRS   = $(SRC)/common.h
