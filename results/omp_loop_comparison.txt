@@ -1,0 +1,91 @@
+OpenMP row loop and collapse(2) comparison
+Run date 2026-12-15
+CPU Intel Core Ultra 7 256V
+Build Visual Studio 2026 x64, C++17, /O2 /openmp:llvm, OMP_DYNAMIC=FALSE
+Run from x64 Developer PowerShell at the repository root
+.\scripts\bench_omp_schedules.ps1
+
+Input data/test.png, resized once in memory to 4000 x 3000 with nearest-neighbor sampling
+Input file SHA-256 454AA4F425F318949014F9AF2F960986514AE7523E17C0E66CFC41DCA6815F86
+One warm-up and three timed trials per configuration, rotating schedule order and alternating layouts.
+Timing covers the filtering call only. Every timed output was compared with the one-thread static row loop for the same kernel.
+The row loop had the lower median in all 24 paired comparisons on this machine.
+
+Median filter time (ms)
+Kernel   Threads   Schedule         Rows   Collapse(2)
+3        1         static         503.06        639.04
+3        1         dynamic,16     487.00        623.37
+3        1         guided         495.92        635.25
+3        2         static         251.18        315.90
+3        2         dynamic,16     251.76        323.80
+3        2         guided         249.60        315.50
+3        4         static         146.67        179.24
+3        4         dynamic,16     141.09        176.53
+3        4         guided         140.53        175.47
+3        8         static         106.27        132.50
+3        8         dynamic,16     104.49        129.64
+3        8         guided          97.28        110.00
+7        1         static        1922.72       2062.12
+7        1         dynamic,16    1917.57       2058.14
+7        1         guided        1900.18       2052.48
+7        2         static         966.22       1036.67
+7        2         dynamic,16     960.89       1045.63
+7        2         guided         958.49       1042.64
+7        4         static         553.41        592.47
+7        4         dynamic,16     546.56        594.14
+7        4         guided         538.37        592.28
+7        8         static         332.14        351.42
+7        8         dynamic,16     326.32        342.31
+7        8         guided         317.71        335.41
+
+Benchmark output
+INPUT 4000x3000 c=3
+RESULT k=3 threads=1 layout=rows schedule=static median_ms=503.06 trials_ms=493.44,503.06,508.94
+RESULT k=3 threads=1 layout=collapse(2) schedule=static median_ms=639.04 trials_ms=623.17,639.04,644.10
+RESULT k=3 threads=1 layout=rows schedule=dynamic,16 median_ms=487.00 trials_ms=487.00,486.43,501.38
+RESULT k=3 threads=1 layout=collapse(2) schedule=dynamic,16 median_ms=623.37 trials_ms=617.38,623.37,638.96
+RESULT k=3 threads=1 layout=rows schedule=guided median_ms=495.92 trials_ms=482.09,495.92,507.50
+RESULT k=3 threads=1 layout=collapse(2) schedule=guided median_ms=635.25 trials_ms=621.30,641.82,635.25
+RESULT k=3 threads=2 layout=rows schedule=static median_ms=251.18 trials_ms=247.55,251.18,262.30
+RESULT k=3 threads=2 layout=collapse(2) schedule=static median_ms=315.90 trials_ms=315.90,317.09,315.75
+RESULT k=3 threads=2 layout=rows schedule=dynamic,16 median_ms=251.76 trials_ms=251.38,251.89,251.76
+RESULT k=3 threads=2 layout=collapse(2) schedule=dynamic,16 median_ms=323.80 trials_ms=321.48,324.79,323.80
+RESULT k=3 threads=2 layout=rows schedule=guided median_ms=249.60 trials_ms=249.70,249.60,249.05
+RESULT k=3 threads=2 layout=collapse(2) schedule=guided median_ms=315.50 trials_ms=314.81,316.87,315.50
+RESULT k=3 threads=4 layout=rows schedule=static median_ms=146.67 trials_ms=137.57,146.67,146.75
+RESULT k=3 threads=4 layout=collapse(2) schedule=static median_ms=179.24 trials_ms=173.68,179.24,182.15
+RESULT k=3 threads=4 layout=rows schedule=dynamic,16 median_ms=141.09 trials_ms=138.86,141.09,141.86
+RESULT k=3 threads=4 layout=collapse(2) schedule=dynamic,16 median_ms=176.53 trials_ms=176.53,175.82,180.58
+RESULT k=3 threads=4 layout=rows schedule=guided median_ms=140.53 trials_ms=139.24,140.53,142.82
+RESULT k=3 threads=4 layout=collapse(2) schedule=guided median_ms=175.47 trials_ms=173.34,175.47,177.72
+RESULT k=3 threads=8 layout=rows schedule=static median_ms=106.27 trials_ms=102.51,106.27,107.83
+RESULT k=3 threads=8 layout=collapse(2) schedule=static median_ms=132.50 trials_ms=117.61,137.35,132.50
+RESULT k=3 threads=8 layout=rows schedule=dynamic,16 median_ms=104.49 trials_ms=104.49,109.43,95.36
+RESULT k=3 threads=8 layout=collapse(2) schedule=dynamic,16 median_ms=129.64 trials_ms=129.64,135.84,125.08
+RESULT k=3 threads=8 layout=rows schedule=guided median_ms=97.28 trials_ms=97.28,95.09,97.47
+RESULT k=3 threads=8 layout=collapse(2) schedule=guided median_ms=110.00 trials_ms=109.50,110.00,125.42
+RESULT k=7 threads=1 layout=rows schedule=static median_ms=1922.72 trials_ms=1891.74,1922.72,1930.48
+RESULT k=7 threads=1 layout=collapse(2) schedule=static median_ms=2062.12 trials_ms=2065.43,2025.58,2062.12
+RESULT k=7 threads=1 layout=rows schedule=dynamic,16 median_ms=1917.57 trials_ms=1917.57,1895.72,1927.89
+RESULT k=7 threads=1 layout=collapse(2) schedule=dynamic,16 median_ms=2058.14 trials_ms=2058.14,2047.45,2085.09
+RESULT k=7 threads=1 layout=rows schedule=guided median_ms=1900.18 trials_ms=1893.05,1900.18,1923.57
+RESULT k=7 threads=1 layout=collapse(2) schedule=guided median_ms=2052.48 trials_ms=2041.32,2052.48,2074.80
+RESULT k=7 threads=2 layout=rows schedule=static median_ms=966.22 trials_ms=1012.49,966.22,965.14
+RESULT k=7 threads=2 layout=collapse(2) schedule=static median_ms=1036.67 trials_ms=1036.67,1042.69,1034.02
+RESULT k=7 threads=2 layout=rows schedule=dynamic,16 median_ms=960.89 trials_ms=957.45,960.89,970.07
+RESULT k=7 threads=2 layout=collapse(2) schedule=dynamic,16 median_ms=1045.63 trials_ms=1039.56,1045.63,1069.04
+RESULT k=7 threads=2 layout=rows schedule=guided median_ms=958.49 trials_ms=965.28,957.94,958.49
+RESULT k=7 threads=2 layout=collapse(2) schedule=guided median_ms=1042.64 trials_ms=1042.64,1034.32,1044.65
+RESULT k=7 threads=4 layout=rows schedule=static median_ms=553.41 trials_ms=554.07,545.83,553.41
+RESULT k=7 threads=4 layout=collapse(2) schedule=static median_ms=592.47 trials_ms=591.00,592.47,594.82
+RESULT k=7 threads=4 layout=rows schedule=dynamic,16 median_ms=546.56 trials_ms=547.20,546.33,546.56
+RESULT k=7 threads=4 layout=collapse(2) schedule=dynamic,16 median_ms=594.14 trials_ms=594.14,593.06,602.61
+RESULT k=7 threads=4 layout=rows schedule=guided median_ms=538.37 trials_ms=538.37,538.02,545.63
+RESULT k=7 threads=4 layout=collapse(2) schedule=guided median_ms=592.28 trials_ms=582.31,592.28,593.59
+RESULT k=7 threads=8 layout=rows schedule=static median_ms=332.14 trials_ms=330.15,335.99,332.14
+RESULT k=7 threads=8 layout=collapse(2) schedule=static median_ms=351.42 trials_ms=351.42,364.18,346.24
+RESULT k=7 threads=8 layout=rows schedule=dynamic,16 median_ms=326.32 trials_ms=322.15,337.85,326.32
+RESULT k=7 threads=8 layout=collapse(2) schedule=dynamic,16 median_ms=342.31 trials_ms=342.69,338.67,342.31
+RESULT k=7 threads=8 layout=rows schedule=guided median_ms=317.71 trials_ms=316.57,318.80,317.71
+RESULT k=7 threads=8 layout=collapse(2) schedule=guided median_ms=335.41 trials_ms=335.31,335.41,339.52
+PASS 144 timed runs matched the one-thread static reference.
