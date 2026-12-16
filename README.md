@@ -49,6 +49,23 @@ Every program prints one timing line (filter time only, no file I/O):
 TIME mode=omp workers=8 k=5 w=4000 h=3000 c=3 ms=123.45
 ```
 
+## Benchmarks and charts
+
+Run on one fixed machine, plugged in, with other programs closed:
+
+```
+make && make tests                # tests also creates data/large/ (4000x3000, 8000x6000)
+bash scripts/check_all.sh         # must end with FAIL: 0
+QUICK=1 bash scripts/bench.sh     # 1 minute smoke test (lena, k=3)
+bash scripts/bench.sh             # full grid -> results/raw.csv + results/machine.txt
+python3 scripts/plots.py          # medians -> results/times.csv, table.md and charts
+```
+
+`bench.sh` runs 4 image sizes x k = 3, 5, 7, 9 x (seq, omp 1/2/4/8 threads, mpi 1/2/4/8
+processes), 3 times each. Change the grid with `RUNS`, `OMP_THREADS`, `MPI_PROCS`, `KS`,
+`IMAGES`, and the launcher with `MPIRUN` (default `mpirun --oversubscribe`; MPICH: `MPIRUN=mpirun`).
+`plots.py` needs matplotlib (`pip3 install matplotlib`); `python3 scripts/plots.py --fake` tests it on fake data.
+
 ## Workflow
 
 Work on a branch, open a pull request, and merge to `main` after one other member reviews it.

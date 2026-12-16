@@ -1,0 +1,12 @@
+date: Wed Dec 16 21:47:46 EET 2026
+host: Darwin 25.1.0 arm64
+cpu: Apple M1
+physical cores: 8
+logical cores: 8
+perf cores: 4
+efficiency cores: 4
+ram GB: 8
+os: macOS 26.1
+compiler: Apple clang version 17.0.0 (clang-1700.4.4.1)
+mpi: mpirun (Open MPI) 5.0.11
+runs per config: 3, omp threads: 1 2 4 8, mpi procs: 1 2 4 8
