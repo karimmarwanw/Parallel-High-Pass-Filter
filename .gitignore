@@ -3,6 +3,7 @@ hpf_seq
 hpf_omp
 hpf_mpi
 compare
+make_tests
 *.o
 *.out
 *.dSYM/
@@ -10,6 +11,7 @@ compare
 # Generated images and scratch runs
 results/check/
 results/out/
+data/large/
 *.tmp
 
 # Editors / OS

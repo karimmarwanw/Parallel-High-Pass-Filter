@@ -1,21 +1,51 @@
 // hpf_seq.cpp - Sequential version. Owner: Youssef.
-// STUB: CLI and output contract only. Write the real code from the course labs.
-//
-// Usage: ./hpf_seq in.png out.png [-k K] [--kernel file] [--no-offset]
-//
-// Must print exactly one timing line (filter time only, no file I/O):
-//   TIME mode=seq workers=1 k=<k> w=<w> h=<h> c=<c> ms=<ms>
+// Run: ./hpf_seq in.png out.png [-k K] [--kernel file] [--no-offset]
 #include <iostream>
 #include "common.h"
 
+using namespace std;
+
 int main(int argc, char **argv)
 {
-    if (argc < 3) {
-        std::cerr << "usage: ./hpf_seq in.png out.png [-k K] [--kernel file] [--no-offset]" << std::endl;
+    Options opt;
+    if (parse_args(argc, argv, &opt) != 0)
         return 1;
+
+    Image in = load_image(opt.in);
+    if (in.data == nullptr)
+        return 1;
+
+    float *K = make_kernel(opt.k, opt.kernel_file);
+    if (K == nullptr)
+        return 1;
+
+    // el output nafs 7agm el input
+    Image out = in;
+    out.data = new unsigned char[in.w * in.h * in.c];
+
+    double start = now_ms();
+
+    // kol satr, kol pixel, kol loon (R, G, B): ne7seb el filter
+    for (int y = 0; y < in.h; y++)
+    {
+        for (int x = 0; x < in.w; x++)
+        {
+            for (int ch = 0; ch < in.c; ch++)
+            {
+                out.data[(y * in.w + x) * in.c + ch] =
+                    filter_pixel(in.data, in.w, in.h, in.c, x, y, ch, K, opt.k, opt.offset);
+            }
+        }
     }
-    (void)argv;
-    // TODO: parse args, load image, build kernel, filter (timed), save,
-    // print the TIME line.
-    return 0;
+
+    double end = now_ms();
+
+    int error = save_image(opt.out, &out);
+    if (error == 0)
+        print_time("seq", 1, opt.k, &in, end - start);
+
+    delete[] in.data;
+    delete[] out.data;
+    delete[] K;
+    return error;
 }

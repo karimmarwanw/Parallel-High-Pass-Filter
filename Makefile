@@ -1,6 +1,7 @@
 # Parallel High Pass Filter (C++) - build all three versions.
 #   make          -> hpf_seq hpf_omp hpf_mpi
 #   make seq|omp|mpi
+#   make tests    -> compare + the test images in data/tests and data/large
 #   make clean
 #
 # macOS: Apple's g++ is clang and has no OpenMP. Install GCC with Homebrew
@@ -20,9 +21,9 @@ SRC    = src
 COMMON = $(SRC)/common.cpp
 HDRS   = $(SRC)/common.h
 
-.PHONY: all seq omp mpi clean
+.PHONY: all seq omp mpi tests clean
 
-all: seq omp mpi
+all: seq omp mpi compare
 
 seq: hpf_seq
 omp: hpf_omp
@@ -37,5 +38,15 @@ hpf_omp: $(SRC)/hpf_omp.cpp $(COMMON) $(HDRS)
 hpf_mpi: $(SRC)/hpf_mpi.cpp $(COMMON) $(HDRS)
 	$(MPICXX) $(CXXFLAGS) -o $@ $(SRC)/hpf_mpi.cpp $(COMMON) $(LDLIBS)
 
+compare: $(SRC)/compare.cpp $(COMMON) $(HDRS)
+	$(CXX) $(CXXFLAGS) -o $@ $(SRC)/compare.cpp $(COMMON) $(LDLIBS)
+
+make_tests: $(SRC)/make_tests.cpp $(COMMON) $(HDRS)
+	$(CXX) $(CXXFLAGS) -o $@ $(SRC)/make_tests.cpp $(COMMON) $(LDLIBS)
+
+tests: compare make_tests
+	mkdir -p data/tests data/large
+	./make_tests
+
 clean:
-	rm -f hpf_seq hpf_omp hpf_mpi
+	rm -f hpf_seq hpf_omp hpf_mpi compare make_tests
