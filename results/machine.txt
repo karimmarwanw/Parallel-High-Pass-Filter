@@ -7,6 +7,6 @@ perf cores: 4
 efficiency cores: 4
 ram GB: 8
 os: macOS 26.1
-compiler: Apple clang version 17.0.0 (clang-1700.4.4.1)
+compiler: g++-16 (Homebrew GCC 16.2.0) 16.2.0
 mpi: mpirun (Open MPI) 5.0.11
 runs per config: 3, omp threads: 1 2 4 8, mpi procs: 1 2 4 8

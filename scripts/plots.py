@@ -3,6 +3,7 @@
 
     python3 scripts/plots.py            # uses results/raw.csv
     python3 scripts/plots.py --fake     # makes a fake raw.csv first, to test the script
+    python3 scripts/plots.py --image 8000x6000 --k 9   # change the main case of the line charts
 
 Writes into results/:
     times.csv            median of the runs + speedup + efficiency, one row per config
@@ -139,7 +140,7 @@ def time_vs_k(rows, w, h, p):
     save(fig, "time_vs_k.png")
 
 
-def speedup_by_size(rows, k, p):
+def speedup_by_size(rows, k, p, fname="speedup_by_size.png"):
     sizes = sorted({(r["w"], r["h"]) for r in rows}, key=lambda s: s[0] * s[1])
     fig, ax = plt.subplots(figsize=(6, 4))
     bw = 0.38
@@ -160,7 +161,7 @@ def speedup_by_size(rows, k, p):
     ax.set_title(f"Speedup by image size, k = {k}", loc="left", color=TEXT)
     ax.set_ylim(0, max(ax.get_ylim()[1], 1) * 1.2)
     ax.legend(loc="upper left", ncol=2)
-    save(fig, "speedup_by_size.png")
+    save(fig, fname)
 
 
 def write_tables(rows):
@@ -191,6 +192,10 @@ def write_tables(rows):
     print("wrote", os.path.join(RES, "table.md"))
 
 
+def arg(name, default):
+    return sys.argv[sys.argv.index(name) + 1] if name in sys.argv else default
+
+
 def main():
     os.makedirs(RES, exist_ok=True)
     if "--fake" in sys.argv:
@@ -200,10 +205,16 @@ def main():
     rows = load()
     write_tables(rows)
 
-    # main case for the line charts: the largest image measured, k = 3
-    w, h = max({(r["w"], r["h"]) for r in rows}, key=lambda s: s[0] * s[1])
+    # main case for the line charts: 4000x3000 and k = 3 by default (else the largest image / smallest k)
+    sizes = {(r["w"], r["h"]) for r in rows}
     ks = sorted({r["k"] for r in rows})
-    k = 3 if 3 in ks else ks[0]
+    want = arg("--image", "4000x3000")
+    w, h = tuple(map(int, want.split("x")))
+    if (w, h) not in sizes:
+        w, h = max(sizes, key=lambda s: s[0] * s[1])
+    k = int(arg("--k", "3"))
+    if k not in ks:
+        k = ks[0]
     p = max(r["workers"] for r in rows)
     sz = size_name(w, h)
     line_chart(rows, w, h, k, "ms", "Filter time (ms)", f"Time vs workers, {sz} image, k = {k}", "time_vs_workers.png")
@@ -211,6 +222,7 @@ def main():
     line_chart(rows, w, h, k, "efficiency", "Efficiency (speedup / workers)", f"Efficiency, {sz} image, k = {k}", "efficiency.png", ideal="efficiency")
     time_vs_k(rows, w, h, p)
     speedup_by_size(rows, k, p)
+    speedup_by_size(rows, max(ks), p, f"speedup_by_size_k{max(ks)}.png")
 
 
 if __name__ == "__main__":

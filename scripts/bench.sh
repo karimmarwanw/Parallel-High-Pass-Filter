@@ -12,6 +12,7 @@
 #   OMP_THREADS="1 2 4 8"   thread counts for hpf_omp
 #   MPI_PROCS="1 2 4 8"     process counts for hpf_mpi
 #   MPIRUN="mpirun --oversubscribe"   (MPICH: MPIRUN=mpirun)
+#   CXX=g++-16          the compiler you built with (only written into machine.txt)
 # Works with the old bash 3.2 that ships with macOS.
 
 cd "$(dirname "$0")/.." || exit 1
@@ -56,7 +57,8 @@ done
         echo "logical cores: $(nproc)"
         echo "ram: $(free -h | awk '/Mem:/ {print $2}')"
     fi
-    echo "compiler: $(${CXX:-g++} --version 2>&1 | head -1)"
+    echo "compiler (CXX, seq/omp): $(${CXX:-g++} --version 2>&1 | head -1)"
+    echo "compiler (mpicxx): $(${MPICXX:-mpicxx} --version 2>&1 | head -1)"
     echo "mpi: $(mpirun --version 2>&1 | head -1)"
     echo "runs per config: $RUNS, omp threads: $OMP_THREADS, mpi procs: $MPI_PROCS"
 } > results/machine.txt
